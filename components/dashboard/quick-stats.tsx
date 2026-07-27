@@ -1,7 +1,10 @@
+"use client"
+
 import { ArrowLeftRight, Bell, Layers, Repeat, Sparkles, Target, Users, Zap } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import type { TeamSummary } from "@/lib/fpl-types"
 import { cn } from "@/lib/utils"
+import { useLanguage } from "@/components/language-provider"
 
 const CHIP_ICONS: Record<string, LucideIcon> = {
   wildcard: Repeat,
@@ -51,43 +54,44 @@ function StatCard({
 }
 
 export function QuickStats({ team }: { team: TeamSummary }) {
+  const { t } = useLanguage()
   const topLeague = team.leagues.find((l) => l.rank !== null)
   const highAlerts = team.alerts.filter((a) => a.severity === "high").length
 
   return (
     <section className="animate-rise flex flex-col gap-3">
-      <h2 className="text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase">This gameweek</h2>
+      <h2 className="text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase">{t("dashboard.thisGameweek")}</h2>
 
       <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
         <StatCard
           icon={ArrowLeftRight}
-          label="Transfers"
+          label={t("nav.transfers")}
           value={String(team.transfersMade)}
-          sub={team.pointsHit > 0 ? `−${team.pointsHit} pts hit` : "No hit taken"}
+          sub={team.pointsHit > 0 ? t("stats.ptsHit", { points: team.pointsHit }) : t("stats.noHit")}
         />
         <StatCard
           icon={Target}
-          label="GW average"
+          label={t("dashboard.gwAverage")}
           value={team.averagePoints !== null ? String(team.averagePoints) : "—"}
-          sub={team.highestPoints !== null ? `Best: ${team.highestPoints} pts` : "Awaiting scores"}
+          sub={team.highestPoints !== null ? t("dashboard.bestScore", { points: team.highestPoints }) : t("dashboard.awaitingScores")}
         />
         <StatCard
           icon={Users}
-          label="Top mini-league"
+          label={t("dashboard.topMiniLeague")}
           value={topLeague?.rank ? topLeague.rank.toLocaleString("en-US") : "—"}
-          sub={topLeague?.name ?? "No leagues joined"}
+          sub={topLeague?.name ?? t("stats.noLeagues")}
         />
         <StatCard
           icon={Bell}
-          label="Squad alerts"
+          label={t("dashboard.squadAlerts")}
           value={String(team.alerts.length)}
-          sub={highAlerts > 0 ? `${highAlerts} need attention` : "All clear"}
+          sub={highAlerts > 0 ? t("stats.needAttention", { count: highAlerts }) : t("stats.allClear")}
           tone={highAlerts > 0 ? "alert" : "default"}
         />
       </div>
 
       <div className="rounded-2xl border border-border bg-card p-3.5">
-        <p className="mb-3 text-[10px] font-bold tracking-[0.12em] text-muted-foreground uppercase">Chips</p>
+        <p className="mb-3 text-[10px] font-bold tracking-[0.12em] text-muted-foreground uppercase">{t("dashboard.chips")}</p>
         <div className="flex flex-wrap gap-2">
           {team.chips.map((chip) => {
             const Icon = CHIP_ICONS[chip.name] ?? Sparkles
@@ -100,10 +104,10 @@ export function QuickStats({ team }: { team: TeamSummary }) {
                     ? "border-border bg-muted text-muted-foreground line-through decoration-1"
                     : "border-primary/30 bg-primary/10 text-primary",
                 )}
-                title={chip.used && chip.usedInEvent ? `Used in GW${chip.usedInEvent}` : "Available"}
+                title={chip.used && chip.usedInEvent ? t("dashboard.usedIn", { event: chip.usedInEvent }) : t("dashboard.available")}
               >
                 <Icon className="size-3.5" aria-hidden="true" />
-                {chip.label}
+                {t(`chip.${chip.name}` as any, { defaultValue: chip.label })}
               </span>
             )
           })}

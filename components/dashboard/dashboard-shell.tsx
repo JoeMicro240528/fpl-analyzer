@@ -17,8 +17,11 @@ import { PitchView } from "@/components/dashboard/pitch-view"
 import { QuickStats } from "@/components/dashboard/quick-stats"
 import { TeamHeader } from "@/components/dashboard/team-header"
 import { PlayerAssistantPage } from "@/components/player-assistant/player-assistant-page"
+import { FixturesPage } from "@/components/fixtures/fixtures-page"
+import { ComparePage } from "@/components/compare/compare-page"
 import type { TeamSummary } from "@/lib/fpl-types"
 import { cn } from "@/lib/utils"
+import { useLanguage } from "@/components/language-provider"
 
 type DashboardView = "home" | "assistant" | "compare" | "fixtures" | "transfers" | "mini-league"
 
@@ -31,6 +34,15 @@ const NAV_ITEMS: { id: DashboardView; label: string; icon: LucideIcon }[] = [
   { id: "mini-league", label: "Mini-League", icon: Trophy },
 ]
 
+const navKeys: Record<DashboardView, string> = {
+  home: "nav.home",
+  assistant: "nav.playerAssistant",
+  compare: "nav.compare",
+  fixtures: "nav.fixtures",
+  transfers: "nav.transfers",
+  "mini-league": "nav.miniLeague",
+}
+
 function DashboardTabs({
   active,
   onChange,
@@ -38,6 +50,7 @@ function DashboardTabs({
   active: DashboardView
   onChange: (view: DashboardView) => void
 }) {
+  const { t } = useLanguage()
   return (
     <>
       <aside className="sticky top-20 hidden self-start rounded-2xl border border-border bg-card p-2 lg:block">
@@ -59,7 +72,7 @@ function DashboardTabs({
                 aria-current={selected ? "page" : undefined}
               >
                 <Icon className="size-4" aria-hidden="true" />
-                <span className="truncate">{item.label}</span>
+                <span className="truncate">{t(navKeys[item.id] as any)}</span>
               </button>
             )
           })}
@@ -88,7 +101,7 @@ function DashboardTabs({
                 aria-current={selected ? "page" : undefined}
               >
                 <Icon className="size-4" aria-hidden="true" />
-                <span className="w-full truncate">{item.label}</span>
+                <span className="w-full truncate">{t(navKeys[item.id] as any)}</span>
               </button>
             )
           })}
@@ -99,26 +112,29 @@ function DashboardTabs({
 }
 
 function HomeView({ team }: { team: TeamSummary }) {
+  const { t } = useLanguage()
+  const gwNumber = team.gameweekLabel.replace(/[^\d]/g, "")
+  const resolvedGwLabel = gwNumber ? t("gameweek.label", { number: gwNumber }) : team.gameweekLabel
+
   return (
     <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr] lg:items-start">
       <section className="animate-rise flex min-w-0 flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
-            {team.isProjectedSquad ? "Projected XI" : `${team.gameweekLabel} lineup`}
+            {team.isProjectedSquad ? t("dashboard.projectedXi") : t("dashboard.lineup", { gameweek: resolvedGwLabel })}
             {team.isProjectedSquad ? (
               <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold tracking-normal text-accent-foreground normal-case">
-                Preseason
+                {t("header.preSeason")}
               </span>
             ) : null}
           </h2>
-          <span className="text-xs text-muted-foreground">Tap a player for stats</span>
+          <span className="text-xs text-muted-foreground">{t("dashboard.tapPlayer")}</span>
         </div>
 
         {team.isProjectedSquad ? (
           <p className="flex items-start gap-2 rounded-xl border border-border bg-muted/50 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
             <CalendarClock className="mt-0.5 size-3.5 shrink-0 text-accent" aria-hidden="true" />
-            The FPL API publishes real squads once the first deadline passes. Until then this pitch shows the
-            top-scoring XI by position, with live prices and season points.
+            {t("dashboard.preseasonNote")}
           </p>
         ) : null}
 
@@ -128,7 +144,7 @@ function HomeView({ team }: { team: TeamSummary }) {
           <div className="rounded-2xl border border-border bg-card p-4">
             <h3 className="mb-3 flex items-center gap-1.5 text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
               <Trophy className="size-3.5" aria-hidden="true" />
-              Season history
+              {t("dashboard.seasonHistory")}
             </h3>
             <ul className="flex flex-col gap-2">
               {team.pastSeasons.map((season) => (
@@ -164,24 +180,34 @@ function HomeView({ team }: { team: TeamSummary }) {
   )
 }
 
-function PlaceholderView({ label }: { label: string }) {
+function PlaceholderView({ label, viewId }: { label: string; viewId: DashboardView }) {
+  const { t } = useLanguage()
   return (
     <section className="rounded-2xl border border-border bg-card p-8 text-center">
-      <p className="text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase">{label}</p>
-      <h2 className="mt-2 text-xl font-bold text-foreground">Coming into the dashboard shell</h2>
+      <p className="text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase">{t(navKeys[viewId] as any)}</p>
+      <h2 className="mt-2 text-xl font-bold text-foreground">{t("placeholder.title")}</h2>
       <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-        This tab is wired into the same persistent layout, ready for its content to drop in without changing the
-        surrounding team context.
+        {t("placeholder.body")}
       </p>
     </section>
   )
 }
 
-function MainContent({ view, team }: { view: DashboardView; team: TeamSummary }) {
+function MainContent({
+  view,
+  team,
+  onNavigate,
+}: {
+  view: DashboardView
+  team: TeamSummary
+  onNavigate: (v: DashboardView) => void
+}) {
   if (view === "home") return <HomeView team={team} />
   if (view === "assistant") return <PlayerAssistantPage embedded />
+  if (view === "compare") return <ComparePage />
+  if (view === "fixtures") return <FixturesPage gameweek={team.gameweek} onNavigateToAssistant={() => onNavigate("assistant")} />
   if (view === "mini-league") return <LeaguesPanel team={team} />
-  return <PlaceholderView label={NAV_ITEMS.find((item) => item.id === view)?.label ?? "Dashboard"} />
+  return <PlaceholderView label={NAV_ITEMS.find((item) => item.id === view)?.label ?? "Dashboard"} viewId={view} />
 }
 
 export function DashboardShell({ team }: { team: TeamSummary }) {
@@ -195,7 +221,7 @@ export function DashboardShell({ team }: { team: TeamSummary }) {
       <div className="grid gap-5 lg:grid-cols-[auto_1fr] lg:items-start">
         <DashboardTabs active={view} onChange={setView} />
         <main className="min-w-0">
-          <MainContent view={view} team={team} />
+          <MainContent view={view} team={team} onNavigate={setView} />
         </main>
       </div>
     </div>

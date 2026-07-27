@@ -27,7 +27,7 @@ export function DeadlineStrip({
 }) {
   const { t } = useLanguage()
   const target = deadline ? new Date(deadline).getTime() : null
-  const [time, setTime] = React.useState(() => (target ? diff(target) : null))
+  const [time, setTime] = React.useState<ReturnType<typeof diff> | null>(null)
 
   React.useEffect(() => {
     if (!target) return
@@ -41,12 +41,15 @@ export function DeadlineStrip({
 
   const units = time
     ? [
-        { value: time.days, label: "days" },
-        { value: time.hours, label: "hrs" },
-        { value: time.minutes, label: "min" },
-        { value: time.seconds, label: "sec" },
+        { value: time.days, label: t("deadline.days") },
+        { value: time.hours, label: t("deadline.hours") },
+        { value: time.minutes, label: t("deadline.minutes") },
+        { value: time.seconds, label: t("deadline.seconds") },
       ]
     : []
+
+  const gwNumber = gameweekLabel.replace(/[^\d]/g, "")
+  const resolvedGwLabel = gwNumber ? t("gameweek.label", { number: gwNumber }) : gameweekLabel
 
   return (
     <div
@@ -70,7 +73,7 @@ export function DeadlineStrip({
         </span>
         <div className="min-w-0">
           <p className="text-[11px] font-bold tracking-[0.12em] text-muted-foreground uppercase">
-            {t("deadline.title", { gameweek: gameweekLabel })}
+            {t("deadline.title", { gameweek: resolvedGwLabel })}
           </p>
           <p className={cn("truncate text-sm font-semibold", urgent ? "text-destructive" : "text-foreground")}>
             {passed ? t("deadline.passed") : label}

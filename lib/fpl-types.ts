@@ -129,3 +129,159 @@ export type PlayerAssistantData = {
   players: PlayerRecommendation[]
   teams: { id: number; name: string; shortName: string }[]
 }
+
+export type CompareFixture = {
+  label: string
+  difficulty: 1 | 2 | 3 | 4 | 5
+}
+
+export type CompareGameweekSnapshot = {
+  event: number
+  points: number
+  minutes: number
+  expectedGoalInvolvement: number
+}
+
+export type ComparePlayerDetail = {
+  id: number
+  webName: string
+  fullName: string
+  position: AssistantPosition
+  teamShort: string
+  teamName: string
+  price: number
+  photoUrl: string
+  totalPoints: number
+  form: number
+  pointsPerGame: number
+  goals: number
+  assists: number
+  cleanSheets: number
+  expectedGoals: number
+  expectedAssists: number
+  minutes: number
+  selectedBy: number
+  upcomingFixtures: CompareFixture[]
+  history: CompareGameweekSnapshot[]
+}
+
+export type ComparePlayersResponse = {
+  players: ComparePlayerDetail[]
+  gameweekLabel: string
+}
+
+export type MatchEventKind =
+  | "goal"
+  | "assist"
+  | "own_goal"
+  | "yellow_card"
+  | "red_card"
+  | "penalty_missed"
+  | "penalty_saved"
+  | "save"
+
+export type MatchEvent = {
+  kind: MatchEventKind
+  /** FPL player element id */
+  elementId: number
+  playerName: string
+  photoUrl: string
+  /** For goals: id of assisting player (if known) */
+  assistantId?: number
+  assistantName?: string
+  minute: number
+  /** "home" | "away" — which side the player plays for in this match */
+  side: "home" | "away"
+}
+
+export type BonusPlayer = {
+  rank: 1 | 2 | 3
+  elementId: number
+  playerName: string
+  photoUrl: string
+  teamShort: string
+  bonusPoints: number
+  bps: number
+  keyStat: string
+}
+
+export type FixtureStatus = "not_started" | "live" | "finished"
+
+export type FixtureMatch = {
+  id: number
+  gameweek: number
+  kickoffTime: string | null
+  kickoffLabel: string
+  status: FixtureStatus
+  /** minutes elapsed (for live) */
+  minutesElapsed: number | null
+  homeTeamId: number
+  homeTeamName: string
+  homeTeamShort: string
+  homeScore: number | null
+  awayTeamId: number
+  awayTeamName: string
+  awayTeamShort: string
+  awayScore: number | null
+  events: MatchEvent[]
+  bonus: BonusPlayer[]
+}
+
+export type GameweekFixtures = {
+  gameweek: number
+  label: string
+  deadline: string | null
+  deadlineLabel: string
+  currentGw: number
+  availableGws: number[]
+  matches: FixtureMatch[]
+  /** derived stats */
+  totalGoals: number
+  mostGoalsInMatch: number
+  averageScore: number | null
+  highestScore: number | null
+}
+export type TeamFdrFixture = {
+  fixtureId: number
+  event: number
+  opponentId: number
+  opponentName: string
+  opponentShort: string
+  isHome: boolean
+  kickoffTime: string | null
+  overallDifficulty: 1 | 2 | 3 | 4 | 5
+  attackDifficulty: 1 | 2 | 3 | 4 | 5
+  defenceDifficulty: 1 | 2 | 3 | 4 | 5
+}
+
+export type TeamFdrCell = {
+  event: number
+  fixtures: TeamFdrFixture[]
+  avgDifficulty: number
+  isBlank: boolean
+  isDouble: boolean
+}
+
+export type TeamFdrRow = {
+  teamId: number
+  teamName: string
+  teamShort: string
+  cells: Record<number, TeamFdrCell>
+  avgDifficulty: number
+  attackAvgDifficulty: number
+  defenceAvgDifficulty: number
+  blankCount: number
+  doubleCount: number
+}
+
+export type FdrAnalysisData = {
+  currentGw: number
+  startGw: number
+  endGw: number
+  availableEvents: number[]
+  teams: TeamFdrRow[]
+  bestRunTeam: { teamId: number; teamName: string; teamShort: string; avgDiff: number } | null
+  toughestRunTeam: { teamId: number; teamName: string; teamShort: string; avgDiff: number } | null
+  upcomingBlanks: { teamName: string; teamShort: string; event: number }[]
+  upcomingDoubles: { teamName: string; teamShort: string; event: number }[]
+}

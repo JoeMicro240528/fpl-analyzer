@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import Image from "next/image"
 import {
   Activity,
   AlertTriangle,
@@ -19,7 +18,6 @@ import {
   RefreshCw,
   Search,
   ShieldCheck,
-  Shirt,
   Sparkles,
   Star,
   Target,
@@ -29,6 +27,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { PitchView } from "@/components/dashboard/pitch-view"
+import { PlayerImage } from "@/components/player-image"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import type {
   AssistantPosition,
@@ -39,6 +38,7 @@ import type {
   SquadPlayer,
 } from "@/lib/fpl-types"
 import { cn } from "@/lib/utils"
+import { useLanguage } from "@/components/language-provider"
 
 const MONEY = "\u00a3"
 const POSITIONS: ("All" | AssistantPosition)[] = ["All", "GK", "DEF", "MID", "FWD"]
@@ -69,21 +69,22 @@ function positionOrder(position: AssistantPosition) {
 }
 
 function PlayerAvatar({ player, size = "lg" }: { player: PlayerRecommendation; size?: "sm" | "md" | "lg" }) {
-  const classes = {
-    sm: "size-10 rounded-xl",
-    md: "size-14 rounded-2xl",
-    lg: "size-20 rounded-3xl",
+  const { t } = useLanguage()
+  const round = {
+    sm: "rounded-xl",
+    md: "rounded-2xl",
+    lg: "rounded-3xl",
   }
 
   return (
-    <div className={cn("relative shrink-0 overflow-hidden border border-white/10 bg-white/8", classes[size])}>
-      {player.photoUrl ? (
-        <Image src={player.photoUrl} alt="" fill unoptimized sizes="80px" className="object-cover object-top" />
-      ) : (
-        <div className="flex size-full items-center justify-center">
-          <Shirt className="size-5 text-slate-300" aria-hidden="true" />
-        </div>
-      )}
+    <div className="relative shrink-0">
+      <PlayerImage
+        photoUrl={player.photoUrl}
+        teamShortName={player.teamShort}
+        playerName={player.webName}
+        size={size}
+        className={cn("border border-white/10 bg-white/8", round[size])}
+      />
       {player.status !== "a" ? (
         <Tooltip>
           <TooltipTrigger
@@ -97,7 +98,7 @@ function PlayerAvatar({ player, size = "lg" }: { player: PlayerRecommendation; s
             }
           />
           <TooltipContent>
-            {player.news || (player.status === "d" ? "Doubtful" : "Flagged")}
+            {player.news || t(player.status === "d" ? "status.doubtful" : "status.unavailable")}
           </TooltipContent>
         </Tooltip>
       ) : null}
@@ -106,6 +107,7 @@ function PlayerAvatar({ player, size = "lg" }: { player: PlayerRecommendation; s
 }
 
 function ConfidenceRing({ value, size = "lg" }: { value: number; size?: "sm" | "lg" }) {
+  const { t } = useLanguage()
   return (
     <div
       className={cn(
@@ -121,7 +123,7 @@ function ConfidenceRing({ value, size = "lg" }: { value: number; size?: "sm" | "
         <span className={cn("tabular font-black tracking-tight text-white", size === "lg" ? "text-2xl" : "text-sm")}>
           {value}%
         </span>
-        {size === "lg" ? <span className="-mt-1 text-[10px] font-bold uppercase text-slate-400">confidence</span> : null}
+        {size === "lg" ? <span className="-mt-1 text-[10px] font-bold uppercase text-slate-400">{t("assistant.confidence")}</span> : null}
       </div>
     </div>
   )
@@ -136,6 +138,7 @@ function CaptainHero({
   mode: "current" | "next"
   onModeChange: (mode: "current" | "next") => void
 }) {
+  const { t } = useLanguage()
   const pick = window.recommended
 
   return (
@@ -146,14 +149,14 @@ function CaptainHero({
           <div>
             <p className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.16em] text-[#00ff87]">
               <Crown className="size-4" aria-hidden="true" />
-              Captain suggestion
+              {t("assistant.captainSuggestion")}
             </p>
-            <h1 className="mt-1 text-2xl font-black tracking-tight text-white sm:text-3xl">Player Assistant</h1>
+            <h1 className="mt-1 text-2xl font-black tracking-tight text-white sm:text-3xl">{t("assistant.title")}</h1>
           </div>
           <div className="inline-flex rounded-xl border border-white/10 bg-black/20 p-1">
             {[
-              ["current", "This gameweek"],
-              ["next", "Next gameweek"],
+              ["current", t("assistant.thisGameweek")],
+              ["next", t("assistant.nextGameweek")],
             ].map(([key, label]) => (
               <button
                 key={key}
@@ -180,11 +183,11 @@ function CaptainHero({
                     {pick.teamShort}
                   </span>
                   <span className="rounded-full bg-[#37003c] px-2 py-1 text-xs font-black text-white">
-                    {pick.position}
+                    {t(`position.${pick.position}` as any)}
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-[#00ff87] px-2 py-1 text-xs font-black text-[#08120d]">
                     <ShieldCheck className="size-3" aria-hidden="true" />
-                    Armband pick
+                    {t("assistant.armbandPick")}
                   </span>
                 </div>
                 <h2 className="mt-3 truncate text-4xl font-black tracking-tight text-white sm:text-5xl">
@@ -209,7 +212,7 @@ function CaptainHero({
             </div>
 
             <div>
-              <p className="mb-2 text-[11px] font-black uppercase tracking-[0.14em] text-slate-300">Other options</p>
+              <p className="mb-2 text-[11px] font-black uppercase tracking-[0.14em] text-slate-300">{t("assistant.otherOptions")}</p>
               <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-1">
                 {window.alternatives.map((alt) => (
                   <div key={alt.id} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/20 p-3">
@@ -228,12 +231,19 @@ function CaptainHero({
           </div>
         ) : (
           <div className="rounded-2xl border border-white/10 bg-black/20 p-6 text-sm text-slate-300">
-            Captain data is unavailable for {window.label}.
+            {t("assistant.unavailableCaptain", { label: window.label })}
           </div>
         )}
       </div>
     </section>
   )
+}
+
+const sortKeys: Record<SortMode, string> = {
+  "Best Value": "sort.bestValue",
+  "Best Form": "sort.bestForm",
+  "Easiest Fixtures": "sort.easiestFixtures",
+  "Most Points": "sort.mostPoints",
 }
 
 function FilterBar({
@@ -264,10 +274,12 @@ function FilterBar({
   onReset: () => void
 }) {
   const [open, setOpen] = React.useState(false)
+  const { t } = useLanguage()
+
   const filterContent = (
     <div className="grid gap-3 lg:grid-cols-[1.2fr_1fr_1fr_1fr_1fr] lg:items-end">
       <div>
-        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">Position</p>
+        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">{t("assistant.position")}</p>
         <div className="flex flex-wrap gap-1.5">
           {POSITIONS.map((pos) => (
             <button
@@ -279,7 +291,7 @@ function FilterBar({
                 position === pos ? "bg-[#00ff87] text-[#08120d]" : "bg-white/8 text-slate-300 hover:bg-white/12",
               )}
             >
-              {pos}
+              {pos === "All" ? t("filters.all") : t(`position.${pos}` as any)}
             </button>
           ))}
         </div>
@@ -287,7 +299,7 @@ function FilterBar({
 
       <label className="block">
         <span className="mb-2 block text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">
-          Max price {MONEY}{maxPrice.toFixed(1)}m
+          {t("assistant.maxPrice", { price: maxPrice.toFixed(1) })}
         </span>
         <input
           type="range"
@@ -301,13 +313,13 @@ function FilterBar({
       </label>
 
       <label className="block">
-        <span className="mb-2 block text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">Team</span>
+        <span className="mb-2 block text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">{t("assistant.team")}</span>
         <select
           value={team}
           onChange={(event) => setTeam(event.target.value)}
           className="h-10 w-full rounded-xl border border-white/10 bg-[#111722] px-3 text-sm font-bold text-white outline-none focus:border-[#00ff87]"
         >
-          <option value="All">All teams</option>
+          <option value="All">{t("assistant.allTeams")}</option>
           {data.teams.map((item) => (
             <option key={item.id} value={item.shortName}>
               {item.name}
@@ -317,26 +329,26 @@ function FilterBar({
       </label>
 
       <label className="block">
-        <span className="mb-2 block text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">Sort</span>
+        <span className="mb-2 block text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">{t("assistant.sort")}</span>
         <select
           value={sort}
           onChange={(event) => setSort(event.target.value as SortMode)}
           className="h-10 w-full rounded-xl border border-white/10 bg-[#111722] px-3 text-sm font-bold text-white outline-none focus:border-[#00ff87]"
         >
           {SORTS.map((item) => (
-            <option key={item}>{item}</option>
+            <option key={item} value={item}>{t(sortKeys[item] as any)}</option>
           ))}
         </select>
       </label>
 
       <label className="block">
-        <span className="mb-2 block text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">Search</span>
+        <span className="mb-2 block text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">{t("assistant.search")}</span>
         <span className="flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-[#111722] px-3 focus-within:border-[#00ff87]">
           <Search className="size-4 text-slate-400" aria-hidden="true" />
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Player name"
+            placeholder={t("assistant.playerName")}
             className="min-w-0 flex-1 bg-transparent text-sm font-bold text-white outline-none placeholder:text-slate-500"
           />
         </span>
@@ -349,11 +361,11 @@ function FilterBar({
       <div className="flex items-center justify-between gap-3 lg:hidden">
         <button type="button" onClick={() => setOpen((value) => !value)} className="inline-flex items-center gap-2 text-sm font-black text-white">
           <Filter className="size-4 text-[#00ff87]" aria-hidden="true" />
-          Filters
+          {t("assistant.filters")}
           <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} aria-hidden="true" />
         </button>
         <Button type="button" variant="ghost" onClick={onReset} className="text-slate-300">
-          Reset
+          {t("assistant.reset")}
         </Button>
       </div>
       <div className={cn("mt-3 lg:mt-0", !open && "hidden lg:block")}>{filterContent}</div>
@@ -370,6 +382,7 @@ function PlayerCard({
   selected: boolean
   onAdd: (player: PlayerRecommendation) => void
 }) {
+  const { t } = useLanguage()
   return (
     <article className="group rounded-2xl border border-white/10 bg-[#151c29] p-4 shadow-lg shadow-black/15 transition-all hover:-translate-y-1 hover:border-[#00ff87]/40 hover:shadow-[#37003c]/20">
       <div className="flex items-start gap-3">
@@ -378,18 +391,18 @@ function PlayerCard({
           <div className="flex items-center gap-2">
             <h3 className="truncate text-base font-black text-white">{player.webName}</h3>
             <span className="rounded-md bg-[#37003c] px-1.5 py-0.5 text-[10px] font-black text-white">
-              {player.position}
+              {t(`position.${player.position}` as any)}
             </span>
           </div>
           <p className="mt-1 text-xs font-bold text-slate-400">
-            {player.teamShort} badge · {MONEY}{player.price.toFixed(1)}m
+            {player.teamShort} · {MONEY}{player.price.toFixed(1)}m
           </p>
         </div>
         <button
           type="button"
           disabled={selected}
           onClick={() => onAdd(player)}
-          aria-label={`Add ${player.webName} to comparison`}
+          aria-label={t("assistant.addComparison", { name: player.webName })}
           className={cn(
             "grid size-9 shrink-0 place-items-center rounded-xl border transition-colors",
             selected
@@ -403,25 +416,25 @@ function PlayerCard({
 
       <div className="mt-4 flex items-center justify-between gap-3">
         <span className={cn("rounded-full px-3 py-1 text-xs font-black", scoreTone(player.recommendationScore))}>
-          {player.recommendationTier} · {player.recommendationScore}
+          {t(`tier.${player.recommendationTier}` as any)} · {player.recommendationScore}
         </span>
         <span className="flex items-center gap-1 text-xs font-bold text-slate-400">
           <Star className="size-3.5 fill-[#00ff87] text-[#00ff87]" aria-hidden="true" />
-          Value {player.valueScore}
+          {t("player.value", { score: player.valueScore })}
         </span>
       </div>
 
       <dl className="mt-4 grid grid-cols-3 gap-2">
         <div className="rounded-xl bg-white/6 p-2">
-          <dt className="text-[10px] font-black uppercase tracking-wide text-slate-500">Form</dt>
+          <dt className="text-[10px] font-black uppercase tracking-wide text-slate-500">{t("player.form")}</dt>
           <dd className="tabular text-sm font-black text-white">{player.form.toFixed(1)}</dd>
         </div>
         <div className="rounded-xl bg-white/6 p-2">
-          <dt className="text-[10px] font-black uppercase tracking-wide text-slate-500">Points</dt>
+          <dt className="text-[10px] font-black uppercase tracking-wide text-slate-500">{t("player.pointsLabel")}</dt>
           <dd className="tabular text-sm font-black text-white">{player.totalPoints}</dd>
         </div>
         <div className="rounded-xl bg-white/6 p-2">
-          <dt className="text-[10px] font-black uppercase tracking-wide text-slate-500">Next</dt>
+          <dt className="text-[10px] font-black uppercase tracking-wide text-slate-500">{t("player.next")}</dt>
           <dd className="flex items-center gap-1.5 text-sm font-black text-white">
             <span className={cn("size-2.5 rounded-full", fixtureTone(player.fixtureDifficulty))} />
             <span className="truncate">{player.nextFixture}</span>
@@ -469,6 +482,7 @@ function ComparisonTray({
   onRemove: (id: number) => void
   embedded?: boolean
 }) {
+  const { t } = useLanguage()
   if (players.length === 0) return null
 
   return (
@@ -482,7 +496,7 @@ function ComparisonTray({
         <div className="flex flex-wrap items-center gap-3">
           <p className="mr-auto flex items-center gap-2 text-xs font-black uppercase tracking-[0.14em] text-slate-300">
             <BadgePlus className="size-4 text-[#00ff87]" aria-hidden="true" />
-            Compare tray
+            {t("assistant.compareTray")}
           </p>
           <div className="flex -space-x-2">
             {players.map((player) => (
@@ -491,7 +505,7 @@ function ComparisonTray({
                 type="button"
                 onClick={() => onRemove(player.id)}
                 className="relative rounded-full ring-2 ring-[#0f1520]"
-                title={`Remove ${player.webName}`}
+                title={t("assistant.removePlayer", { name: player.webName })}
               >
                 <PlayerAvatar player={player} size="sm" />
               </button>
@@ -503,7 +517,7 @@ function ComparisonTray({
             className="bg-[#00ff87] font-black text-[#08120d] hover:bg-[#00e079]"
           >
             <BarChart3 className="size-4" aria-hidden="true" />
-            {open ? "Hide Compare" : "Compare Now"}
+            {open ? t("assistant.hideCompare") : t("assistant.compareNow")}
           </Button>
         </div>
 
@@ -516,21 +530,21 @@ function ComparisonTray({
                   <div className="min-w-0">
                     <p className="truncate font-black">{player.webName}</p>
                     <p className="text-xs text-slate-400">
-                      {player.position} · {MONEY}{player.price.toFixed(1)}m
+                      {t(`position.${player.position}` as any)} · {MONEY}{player.price.toFixed(1)}m
                     </p>
                   </div>
                 </div>
                 <div className="mt-3 grid grid-cols-3 gap-2 text-center">
                   <div className="rounded-lg bg-black/20 p-2">
-                    <p className="text-[10px] text-slate-500">Score</p>
+                    <p className="text-[10px] text-slate-500">{t("player.score")}</p>
                     <p className="tabular font-black text-[#00ff87]">{player.recommendationScore}</p>
                   </div>
                   <div className="rounded-lg bg-black/20 p-2">
-                    <p className="text-[10px] text-slate-500">Form</p>
+                    <p className="text-[10px] text-slate-500">{t("player.form")}</p>
                     <p className="tabular font-black">{player.form.toFixed(1)}</p>
                   </div>
                   <div className="rounded-lg bg-black/20 p-2">
-                    <p className="text-[10px] text-slate-500">Pts</p>
+                    <p className="text-[10px] text-slate-500">{t("player.pts")}</p>
                     <p className="tabular font-black">{player.totalPoints}</p>
                   </div>
                 </div>
@@ -576,6 +590,7 @@ function TeamBuilderModal({
 }) {
   const [budget, setBudget] = React.useState(100)
   const [seed, setSeed] = React.useState(0)
+  const { t } = useLanguage()
   const suggested = React.useMemo(() => {
     const rotated = [...players.slice(seed), ...players.slice(0, seed)]
     return buildSuggestedTeam(rotated, budget)
@@ -587,8 +602,8 @@ function TeamBuilderModal({
       <div className="max-h-[90dvh] w-full max-w-2xl overflow-auto rounded-3xl border border-white/10 bg-[#151c29] p-5 text-white shadow-2xl">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[11px] font-black uppercase tracking-[0.14em] text-[#00ff87]">Build me a team</p>
-            <h2 className="mt-1 text-2xl font-black tracking-tight">Suggested XV</h2>
+            <p className="text-[11px] font-black uppercase tracking-[0.14em] text-[#00ff87]">{t("assistant.buildTeam")}</p>
+            <h2 className="mt-1 text-2xl font-black tracking-tight">{t("builder.title")}</h2>
           </div>
           <Button type="button" size="icon" variant="ghost" onClick={onClose} className="text-slate-300">
             <X className="size-4" aria-hidden="true" />
@@ -597,7 +612,7 @@ function TeamBuilderModal({
 
         <label className="mt-5 block rounded-2xl border border-white/10 bg-white/6 p-4">
           <span className="flex items-center justify-between text-sm font-black">
-            Budget
+            {t("builder.totalBudget")}
             <span className="tabular text-[#00ff87]">{MONEY}{budget.toFixed(1)}m</span>
           </span>
           <input
@@ -612,11 +627,11 @@ function TeamBuilderModal({
         </label>
 
         <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-slate-300">
-          <span className="tabular font-bold">Spend: {MONEY}{spend.toFixed(1)}m</span>
-          <span className="tabular font-bold">Players: {suggested.length}/15</span>
+          <span className="tabular font-bold">{t("builder.spent", { amount: spend.toFixed(1) })}</span>
+          <span className="tabular font-bold">{t("builder.players", { count: suggested.length })}</span>
           <Button type="button" variant="outline" onClick={() => setSeed((value) => (value + 7) % Math.max(players.length, 1))}>
             <RefreshCw className="size-4" aria-hidden="true" />
-            Regenerate
+            {t("builder.regenerate")}
           </Button>
         </div>
 
@@ -627,7 +642,7 @@ function TeamBuilderModal({
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-black">{player.webName}</p>
                 <p className="text-xs text-slate-400">
-                  {player.position} · {player.teamShort} · {MONEY}{player.price.toFixed(1)}m
+                  {t(`position.${player.position}` as any)} · {player.teamShort} · {MONEY}{player.price.toFixed(1)}m
                 </p>
               </div>
               <span className={cn("rounded-full px-2 py-1 text-xs font-black", scoreTone(player.recommendationScore))}>
@@ -639,10 +654,10 @@ function TeamBuilderModal({
 
         <div className="mt-5 flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={onClose}>
-            Close
+            {t("builder.close")}
           </Button>
           <Button type="button" onClick={onClose} className="bg-[#00ff87] font-black text-[#08120d] hover:bg-[#00e079]">
-            Accept XI
+            {t("builder.accept")}
           </Button>
         </div>
       </div>
@@ -820,6 +835,7 @@ function TeamBuilderPitchPanel({
   const [selected, setSelected] = React.useState<PlayerRecommendation[]>([])
   const [swapMode, setSwapMode] = React.useState(false)
   const [swapTargetId, setSwapTargetId] = React.useState<number | null>(null)
+  const { t } = useLanguage()
 
   const spend = selected.reduce((sum, player) => sum + player.price, 0)
   const remaining = budget - spend
@@ -871,8 +887,8 @@ function TeamBuilderPitchPanel({
       <div className="sticky top-0 z-20 border-b border-white/10 bg-[#111722]/95 px-4 py-3 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#00ff87]">Build me a team</p>
-            <h2 className="truncate text-xl font-black tracking-tight sm:text-2xl">Suggested XV</h2>
+            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#00ff87]">{t("assistant.buildTeam")}</p>
+            <h2 className="truncate text-xl font-black tracking-tight sm:text-2xl">{t("builder.title")}</h2>
           </div>
           <Button type="button" size="icon" variant="ghost" onClick={onClose} className="text-slate-300">
             <X className="size-4" aria-hidden="true" />
@@ -885,7 +901,7 @@ function TeamBuilderPitchPanel({
           <div className="w-full rounded-3xl border border-white/10 bg-[#151c29] p-5 shadow-2xl shadow-black/20 sm:p-6">
             <label className="block">
               <span className="flex items-center justify-between text-sm font-black">
-                Total budget
+                {t("builder.totalBudget")}
                 <span className="tabular text-[#00ff87]">{MONEY}{budget.toFixed(1)}m</span>
               </span>
               <input
@@ -900,7 +916,7 @@ function TeamBuilderPitchPanel({
             </label>
             <label className="mt-4 block">
               <span className="mb-2 block text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">
-                Budget input
+                {t("builder.budgetInput")}
               </span>
               <input
                 type="number"
@@ -918,7 +934,7 @@ function TeamBuilderPitchPanel({
               className="mt-5 h-11 w-full bg-[#00ff87] font-black text-[#08120d] hover:bg-[#00e079]"
             >
               <Sparkles className="size-4" aria-hidden="true" />
-              Generate
+              {t("builder.generate")}
             </Button>
           </div>
         </div>
@@ -927,11 +943,11 @@ function TeamBuilderPitchPanel({
           <div className="sticky top-[4.25rem] z-10 rounded-2xl border border-white/10 bg-[#151c29]/95 p-3 shadow-xl shadow-black/20 backdrop-blur">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
               <div className="grid grid-cols-3 gap-2 rounded-xl bg-black/20 p-2 text-xs font-black sm:grid-cols-4 lg:min-w-80">
-                <span className="tabular rounded-lg bg-white/8 px-2 py-1.5">Spent {MONEY}{spend.toFixed(1)}m</span>
+                <span className="tabular rounded-lg bg-white/8 px-2 py-1.5">{t("builder.spent", { amount: spend.toFixed(1) })}</span>
                 <span className={cn("tabular rounded-lg px-2 py-1.5", remaining >= 0 ? "bg-[#00ff87]/15 text-[#00ff87]" : "bg-red-500/15 text-red-200")}>
-                  Left {MONEY}{remaining.toFixed(1)}m
+                  {t("builder.left", { amount: remaining.toFixed(1) })}
                 </span>
-                <span className="tabular rounded-lg bg-white/8 px-2 py-1.5">{selected.length}/15 players</span>
+                <span className="tabular rounded-lg bg-white/8 px-2 py-1.5">{t("builder.players", { count: selected.length })}</span>
                 <span className="hidden rounded-lg bg-white/8 px-2 py-1.5 sm:inline">{formation}</span>
               </div>
 
@@ -954,7 +970,7 @@ function TeamBuilderPitchPanel({
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="outline" onClick={regenerate}>
                   <RefreshCw className="size-4" aria-hidden="true" />
-                  Regenerate
+                  {t("builder.regenerate")}
                 </Button>
                 <Button
                   type="button"
@@ -966,7 +982,7 @@ function TeamBuilderPitchPanel({
                   className={swapMode ? "bg-[#00ff87] font-black text-[#08120d] hover:bg-[#00e079]" : undefined}
                 >
                   <RefreshCw className="size-4" aria-hidden="true" />
-                  Swap player
+                  {t("builder.swapPlayer")}
                 </Button>
               </div>
             </div>
@@ -974,7 +990,7 @@ function TeamBuilderPitchPanel({
 
           {!complete ? (
             <div className="rounded-2xl border border-yellow-300/30 bg-yellow-300/10 p-4 text-sm font-bold text-yellow-100">
-              Could only build {selected.length}/15 players within {MONEY}{budget.toFixed(1)}m. Raise the budget or regenerate.
+              {t("builder.incomplete", { count: selected.length, budget: budget.toFixed(1) })}
             </div>
           ) : null}
 
@@ -989,11 +1005,11 @@ function TeamBuilderPitchPanel({
             <div className="rounded-2xl border border-white/10 bg-[#151c29] p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <p className="text-[11px] font-black uppercase tracking-[0.14em] text-slate-400">
-                  {target ? `Alternatives for ${target.webName}` : "Tap a player on the pitch"}
+                  {target ? t("builder.alternatives", { player: target.webName }) : t("builder.tapPitch")}
                 </p>
                 {target ? (
                   <span className="tabular text-xs font-bold text-slate-300">
-                    Replacement budget {MONEY}{(remaining + target.price).toFixed(1)}m
+                    {t("builder.replacementBudget", { amount: (remaining + target.price).toFixed(1) })}
                   </span>
                 ) : null}
               </div>
@@ -1022,7 +1038,7 @@ function TeamBuilderPitchPanel({
                 </div>
               ) : target ? (
                 <p className="rounded-xl bg-black/20 p-3 text-sm font-bold text-slate-300">
-                  No valid replacement found within budget and squad limits.
+                  {t("builder.noReplacement")}
                 </p>
               ) : null}
             </div>
@@ -1034,7 +1050,7 @@ function TeamBuilderPitchPanel({
         <div className="fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-[#0f1520]/95 px-4 py-3 backdrop-blur">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
             <Button type="button" variant="outline" onClick={() => setStep("budget")}>
-              Edit budget
+              {t("builder.editBudget")}
             </Button>
             <Button
               type="button"
@@ -1043,7 +1059,7 @@ function TeamBuilderPitchPanel({
               className="h-10 bg-[#00ff87] px-5 font-black text-[#08120d] hover:bg-[#00e079]"
             >
               <Check className="size-4" aria-hidden="true" />
-              Accept & Apply to My Team
+              {t("builder.accept")}
             </Button>
           </div>
         </div>
@@ -1065,6 +1081,7 @@ export function PlayerAssistantPage({ embedded = false }: { embedded?: boolean }
   const [comparison, setComparison] = React.useState<PlayerRecommendation[]>([])
   const [compareOpen, setCompareOpen] = React.useState(false)
   const [builderOpen, setBuilderOpen] = React.useState(false)
+  const { t } = useLanguage()
 
   React.useEffect(() => {
     let alive = true
@@ -1075,10 +1092,10 @@ export function PlayerAssistantPage({ embedded = false }: { embedded?: boolean }
       try {
         const response = await fetch("/api/player-assistant")
         const body = await response.json().catch(() => ({}))
-        if (!response.ok) throw new Error(body.error ?? "Could not load Player Assistant data.")
+        if (!response.ok) throw new Error(body.error ?? t("assistant.loadingError"))
         if (alive) setData(body)
       } catch (err) {
-        if (alive) setError(err instanceof Error ? err.message : "Could not load Player Assistant data.")
+        if (alive) setError(err instanceof Error ? err.message : t("assistant.loadingError"))
       } finally {
         if (alive) setLoading(false)
       }
@@ -1088,7 +1105,7 @@ export function PlayerAssistantPage({ embedded = false }: { embedded?: boolean }
     return () => {
       alive = false
     }
-  }, [])
+  }, [t])
 
   const filtered = React.useMemo(() => {
     if (!data) return []
@@ -1146,9 +1163,9 @@ export function PlayerAssistantPage({ embedded = false }: { embedded?: boolean }
               <div>
                 <p className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.16em] text-[#00ff87]">
                   <Gauge className="size-4" aria-hidden="true" />
-                  Recommendation explorer
+                  {t("assistant.recommendationExplorer")}
                 </p>
-                <h2 className="mt-1 text-2xl font-black tracking-tight text-white">Find the right move</h2>
+                <h2 className="mt-1 text-2xl font-black tracking-tight text-white">{t("assistant.findMove")}</h2>
               </div>
               <Button
                 type="button"
@@ -1157,7 +1174,7 @@ export function PlayerAssistantPage({ embedded = false }: { embedded?: boolean }
                 className="h-11 bg-[#37003c] px-4 font-black text-white hover:bg-[#4d0055]"
               >
                 <Sparkles className="size-4 text-[#00ff87]" aria-hidden="true" />
-                Build Me A Team
+                {t("assistant.buildTeam")}
               </Button>
             </div>
 
@@ -1190,10 +1207,10 @@ export function PlayerAssistantPage({ embedded = false }: { embedded?: boolean }
             {!loading && !error && data && filtered.length === 0 ? (
               <div className="rounded-2xl border border-white/10 bg-[#151c29] p-8 text-center">
                 <CircleDollarSign className="mx-auto size-9 text-[#00ff87]" aria-hidden="true" />
-                <h3 className="mt-3 text-lg font-black text-white">No players match those filters</h3>
-                <p className="mt-1 text-sm text-slate-400">Try widening the budget, switching positions, or clearing the team filter.</p>
+                <h3 className="mt-3 text-lg font-black text-white">{t("assistant.noPlayers")}</h3>
+                <p className="mt-1 text-sm text-slate-400">{t("assistant.noPlayersHelp")}</p>
                 <Button type="button" onClick={resetFilters} className="mt-4 bg-[#00ff87] font-black text-[#08120d] hover:bg-[#00e079]">
-                  Reset filters
+                  {t("assistant.resetFilters")}
                 </Button>
               </div>
             ) : null}
@@ -1218,7 +1235,7 @@ export function PlayerAssistantPage({ embedded = false }: { embedded?: boolean }
           onClick={() => setBuilderOpen(true)}
           disabled={!data}
           className="fixed bottom-20 right-4 z-30 inline-flex size-14 items-center justify-center rounded-full bg-[#00ff87] text-[#08120d] shadow-xl shadow-[#00ff87]/20 transition-transform hover:scale-105 disabled:opacity-50 sm:hidden"
-          aria-label="Build me a team"
+          aria-label={t("assistant.buildTeam")}
         >
           <Zap className="size-6" aria-hidden="true" />
         </button>

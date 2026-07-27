@@ -6,6 +6,7 @@ import { ArrowRight, CircleAlert, HelpCircle, Loader2, Search } from "lucide-rea
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
+import { useLanguage } from "@/components/language-provider"
 
 const RECENT_KEY = "fplid-recent-ids"
 const SAMPLE_IDS = [
@@ -16,6 +17,7 @@ const SAMPLE_IDS = [
 
 export function ConnectTeamForm() {
   const router = useRouter()
+  const { t } = useLanguage()
   const [value, setValue] = React.useState("")
   const [error, setError] = React.useState<string | null>(null)
   const [pending, setPending] = React.useState(false)
@@ -35,11 +37,11 @@ export function ConnectTeamForm() {
     setError(null)
 
     if (!id) {
-      setError("Enter your Team ID to continue.")
+      setError(t("form.errorEmpty"))
       return
     }
     if (!/^\d+$/.test(id)) {
-      setError("Team IDs are numbers only — no letters or spaces.")
+      setError(t("form.errorNumbersOnly"))
       return
     }
 
@@ -48,7 +50,7 @@ export function ConnectTeamForm() {
       const res = await fetch(`/api/team/${id}`)
       if (!res.ok) {
         const body = await res.json().catch(() => ({}))
-        setError(body.error ?? "We couldn't find that team — double check the ID.")
+        setError(body.error ?? t("form.errorNotFound"))
         setPending(false)
         return
       }
@@ -60,7 +62,7 @@ export function ConnectTeamForm() {
       }
       router.push(`/team/${id}`)
     } catch {
-      setError("Network hiccup — please try again in a moment.")
+      setError(t("form.errorNetwork"))
       setPending(false)
     }
   }
@@ -77,7 +79,7 @@ export function ConnectTeamForm() {
       >
         <div className="flex items-center justify-between gap-2">
           <label htmlFor="team-id" className="text-sm font-semibold text-foreground">
-            Team ID
+            {t("home.teamId")}
           </label>
           <Popover>
             <PopoverTrigger
@@ -87,15 +89,14 @@ export function ConnectTeamForm() {
                   className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-primary"
                 >
                   <HelpCircle className="size-3.5" aria-hidden="true" />
-                  Where do I find it?
+                  {t("home.findId")}
                 </button>
               }
             />
             <PopoverContent className="w-72 text-sm" align="end">
-              <p className="font-semibold text-foreground">It&apos;s in your FPL team URL</p>
+              <p className="font-semibold text-foreground">{t("form.popoverTitle")}</p>
               <p className="mt-1.5 leading-relaxed text-muted-foreground">
-                Open the official site, go to <span className="font-medium text-foreground">Points</span>, and copy the
-                number from the address bar.
+                {t("form.popoverBody")}
               </p>
               <p className="mt-3 rounded-lg bg-muted px-2.5 py-2 font-mono text-[11px] leading-relaxed break-all text-muted-foreground">
                 /entry/<span className="font-bold text-primary">1234567</span>/event/24
@@ -136,11 +137,11 @@ export function ConnectTeamForm() {
             {pending ? (
               <>
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                <span className="hidden sm:inline">Connecting</span>
+                <span className="hidden sm:inline">{t("home.connecting")}</span>
               </>
             ) : (
               <>
-                Connect
+                {t("home.connectButton")}
                 <ArrowRight className="size-4" aria-hidden="true" />
               </>
             )}
@@ -161,7 +162,7 @@ export function ConnectTeamForm() {
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
         <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-          {recent.length ? "Recent" : "Try one"}
+          {recent.length ? t("home.recent") : t("home.tryOne")}
         </span>
         {(recent.length ? recent.map((id) => ({ id, label: `#${id}` })) : SAMPLE_IDS).map((sample) => (
           <button
@@ -180,14 +181,14 @@ export function ConnectTeamForm() {
       </div>
 
       <p className="mt-6 text-sm text-muted-foreground">
-        Don&apos;t have a team yet?{" "}
+        {t("form.noTeam")}{" "}
         <a
           href="https://fantasy.premierleague.com/"
           target="_blank"
           rel="noreferrer noopener"
           className="font-semibold text-foreground underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:text-primary"
         >
-          Create one on the official FPL site
+          {t("form.createTeam")}
         </a>
       </p>
     </div>

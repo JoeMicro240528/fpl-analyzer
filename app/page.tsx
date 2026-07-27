@@ -1,28 +1,35 @@
+"use client"
+
+import * as React from "react"
 import Image from "next/image"
 import { Activity, ShieldCheck, Sparkles, TrendingUp, Trophy, Zap } from "lucide-react"
 import { Logo } from "@/components/brand"
 import { ConnectTeamForm } from "@/components/connect-team-form"
 import { ThemeToggle } from "@/components/theme-toggle"
-
-const highlights = [
-  {
-    icon: Activity,
-    title: "Live gameweek points",
-    detail: "Bonus-aware scores refreshed straight from the official feed.",
-  },
-  {
-    icon: Trophy,
-    title: "Pitch & mini-leagues",
-    detail: "See your XI by formation and every league position at a glance.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Squad alerts",
-    detail: "Injuries, price moves and form flags before the deadline.",
-  },
-]
+import { LanguageToggle } from "@/components/language-toggle"
+import { useLanguage } from "@/components/language-provider"
 
 export default function Page() {
+  const { t } = useLanguage()
+
+  const highlights = [
+    {
+      icon: Activity,
+      title: t("home.feature1.title"),
+      detail: t("home.feature1.desc"),
+    },
+    {
+      icon: Trophy,
+      title: t("home.feature2.title"),
+      detail: t("home.feature2.desc"),
+    },
+    {
+      icon: ShieldCheck,
+      title: t("home.feature3.title"),
+      detail: t("home.feature3.desc"),
+    },
+  ]
+
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-20 border-b border-border/70 bg-background/85 backdrop-blur-md">
@@ -35,9 +42,10 @@ export default function Page() {
               rel="noreferrer noopener"
               className="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:block"
             >
-              Official site
+              {t("home.officialSite")}
             </a>
             <ThemeToggle />
+            <LanguageToggle />
           </div>
         </div>
       </header>
@@ -62,16 +70,20 @@ export default function Page() {
           <section className="animate-rise flex min-w-0 flex-col">
             <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-primary uppercase">
               <Zap className="size-3.5" aria-hidden="true" />
-              No login needed
+              {t("home.noLogin")}
             </span>
 
             <h1 className="mt-5 text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-              Connect your <span className="text-primary">FPL team</span> in one tap.
+              {t("home.title").split("{fplTeam}").map((part, index, arr) => (
+                <React.Fragment key={index}>
+                  {part}
+                  {index < arr.length - 1 && <span className="text-primary">{t("home.fplTeam")}</span>}
+                </React.Fragment>
+              ))}
             </h1>
 
             <p className="mt-4 max-w-md text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg">
-              Drop in your public Team ID and get a full analytics dashboard — rank, live points, formation, chips and
-              squad alerts.
+              {t("home.subtitle")}
             </p>
 
             <ul className="mt-8 flex flex-col gap-3">
@@ -97,8 +109,8 @@ export default function Page() {
                   <Sparkles className="size-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 className="text-lg font-bold tracking-tight text-foreground">Connect your team</h2>
-                  <p className="text-xs text-muted-foreground">Public ID lookup — nothing is stored on our servers.</p>
+                  <h2 className="text-lg font-bold tracking-tight text-foreground">{t("home.connectTeam")}</h2>
+                  <p className="text-xs text-muted-foreground">{t("home.cardDesc")}</p>
                 </div>
               </div>
 
@@ -109,7 +121,7 @@ export default function Page() {
 
             <div className="mt-4 flex items-center justify-center gap-2 text-xs text-muted-foreground">
               <TrendingUp className="size-3.5 text-primary" aria-hidden="true" />
-              Data provided by the official Fantasy Premier League API
+              {t("home.apiDisclaimer")}
             </div>
           </section>
         </div>
@@ -117,8 +129,8 @@ export default function Page() {
 
       <footer className="border-t border-border/70 py-6">
         <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-2 px-4 text-center text-xs text-muted-foreground sm:flex-row sm:justify-between sm:text-left sm:px-6">
-          <p>© {new Date().getFullYear()} FPL ID. Not affiliated with the Premier League.</p>
-          <p>Built for managers who check their rank too often.</p>
+          <p>{t("home.footerCopyright", { year: new Date().getFullYear() })}</p>
+          <p>{t("home.footerTagline")}</p>
         </div>
       </footer>
     </div>

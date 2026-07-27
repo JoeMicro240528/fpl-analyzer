@@ -9,6 +9,10 @@ import type {
   SquadAlert,
   SquadPlayer,
   TeamSummary,
+  CompareFixture,
+  CompareGameweekSnapshot,
+  ComparePlayerDetail,
+  ComparePlayersResponse,
 } from "./fpl-types"
 
 const BASE = "https://fantasy.premierleague.com/api"
@@ -526,5 +530,126 @@ export async function getPlayerAssistantData(): Promise<PlayerAssistantData | nu
       name: team.name,
       shortName: team.short_name,
     })),
+  }
+}
+
+function buildUpcomingFixturesForTeam(
+  teamId: number,
+  eventIds: number[],
+  fixturesByEvent: Map<number, any[]>,
+  teamsById: Map<number, any>,
+  limit: number,
+): CompareFixture[] {
+  const out: CompareFixture[] = []
+
+  for (const eventId of eventIds) {
+    if (out.length >= limit) break
+    for (const fixture of fixturesByEvent.get(eventId) ?? []) {
+      if (out.length >= limit) break
+      if (fixture.team_h === teamId) {
+        const away = teamsById.get(fixture.team_a)?.short_name
+        if (away) {
+          out.push({
+            label: `${away} (H)`,
+            difficulty: clamp(numeric(fixture.team_h_difficulty, 3), 1, 5) as CompareFixture["difficulty"],
+          })
+        }
+      } else if (fixture.team_a === teamId) {
+        const home = teamsById.get(fixture.team_h)?.short_name
+        if (home) {
+          out.push({
+            label: `${home} (A)`,
+            difficulty: clamp(numeric(fixture.team_a_difficulty, 3), 1, 5) as CompareFixture["difficulty"],
+          })
+        }
+      }
+    }
+  }
+
+  return out.slice(0, limit)
+}
+
+export async function getComparePlayers(playerIds: number[]): Promise<ComparePlayersResponse | null> {
+  const uniqueIds = [...new Set(playerIds.filter((id) => Number.isInteger(id) && id > 0))].slice(0, 3)
+  if (!uniqueIds.length) return { players: [], gameweekLabel: "Gameweek" }
+
+  const bootstrap = await fplFetch<any>("bootstrap-static/", 600)
+  if (!bootstrap) return null
+
+  const events: any[] = bootstrap.events ?? []
+  const currentEvent = events.find((event) => event.is_current)
+  const nextEvent = events.find((event) => event.is_next) ?? currentEvent ?? events[0]
+  const anchorEventId: number = nextEvent?.id ?? 1
+  const eventIds = events
+    .map((event) => event.id as number)
+    .filter((id) => id >= anchorEventId && id <= anchorEventId + 2)
+    .slice(0, 3)
+
+  const teamsById = new Map<number, any>()
+  for (const team of bootstrap.teams ?? []) teamsById.set(team.id, team)
+
+  const elementsById = new Map<number, any>()
+  for (const el of bootstrap.elements ?? []) elementsById.set(el.id, el)
+
+  const fixturesByEvent = new Map<number, any[]>()
+  await Promise.all(
+    eventIds.map(async (eventId) => {
+      const fixtures = await fplFetch<any[]>(`fixtures/?event=${eventId}`, 600)
+      fixturesByEvent.set(eventId, fixtures ?? [])
+    }),
+  )
+
+  const summaries = await Promise.all(
+    uniqueIds.map((id) => fplFetch<any>(`element-summary/${id}/`, 120)),
+  )
+
+  const players: ComparePlayerDetail[] = []
+
+  for (let index = 0; index < uniqueIds.length; index++) {
+    const id = uniqueIds[index]
+    const el = elementsById.get(id)
+    const summary = summaries[index]
+    if (!el) continue
+
+    const team = teamsById.get(el.team) ?? {}
+    const historyRaw: any[] = summary?.history ?? []
+    const playedHistory = historyRaw.filter((row) => numeric(row.minutes) > 0 || numeric(row.total_points) > 0)
+
+    const history: CompareGameweekSnapshot[] = playedHistory.map((row) => ({
+      event: numeric(row.round),
+      points: numeric(row.total_points),
+      minutes: numeric(row.minutes),
+      expectedGoalInvolvement: numeric(row.expected_goals) + numeric(row.expected_assists),
+    }))
+
+    players.push({
+      id,
+      webName: el.web_name ?? "Unknown",
+      fullName: `${el.first_name ?? ""} ${el.second_name ?? ""}`.trim(),
+      position: ASSISTANT_POSITIONS[el.element_type] ?? "MID",
+      teamShort: team.short_name ?? "—",
+      teamName: team.name ?? "—",
+      price: numeric(el.now_cost) / 10,
+      photoUrl: el.code
+        ? `https://resources.premierleague.com/premierleague/photos/players/110x140/p${el.code}.png`
+        : "",
+      totalPoints: numeric(el.total_points),
+      form: numeric(el.form),
+      pointsPerGame: numeric(el.points_per_game),
+      goals: numeric(el.goals_scored),
+      assists: numeric(el.assists),
+      cleanSheets: numeric(el.clean_sheets),
+      expectedGoals: numeric(el.expected_goals),
+      expectedAssists: numeric(el.expected_assists),
+      minutes: numeric(el.minutes),
+      selectedBy: numeric(el.selected_by_percent),
+      upcomingFixtures: buildUpcomingFixturesForTeam(el.team, eventIds, fixturesByEvent, teamsById, 3),
+      history,
+    })
+  }
+
+  return {
+    players,
+    gameweekLabel: nextEvent?.name ?? `Gameweek ${anchorEventId}`,
   }
 }

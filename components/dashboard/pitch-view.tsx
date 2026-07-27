@@ -1,18 +1,19 @@
 "use client"
 
-import Image from "next/image"
-import { Armchair, CircleAlert, Shirt, TrendingUp } from "lucide-react"
+import { Armchair, CircleAlert, TrendingUp } from "lucide-react"
+import { PlayerImage } from "@/components/player-image"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import type { SquadPlayer } from "@/lib/fpl-types"
 import { cn } from "@/lib/utils"
+import { useLanguage } from "@/components/language-provider"
 
-const STATUS_LABEL: Record<string, string> = {
-  a: "Available",
-  d: "Doubtful",
-  i: "Injured",
-  s: "Suspended",
-  u: "Unavailable",
-  n: "Ineligible",
+const STATUS_KEYS: Record<string, string> = {
+  a: "status.available",
+  d: "status.doubtful",
+  i: "status.injured",
+  s: "status.suspended",
+  u: "status.unavailable",
+  n: "status.ineligible",
 }
 
 function PlayerChip({
@@ -24,6 +25,7 @@ function PlayerChip({
   compact?: boolean
   onPlayerSelect?: (player: SquadPlayer) => void
 }) {
+  const { t } = useLanguage()
   const flagged = player.status !== "a"
 
   return (
@@ -44,18 +46,13 @@ function PlayerChip({
                 player.isCaptain ? "border-primary ring-2 ring-primary/40" : "border-border",
               )}
             >
-              {player.photoUrl ? (
-                <Image
-                  src={player.photoUrl}
-                  alt=""
-                  width={110}
-                  height={140}
-                  unoptimized
-                  className="size-full object-cover object-top"
-                />
-              ) : (
-                <Shirt className="mb-2 size-5 text-muted-foreground" aria-hidden="true" />
-              )}
+              <PlayerImage
+                photoUrl={player.photoUrl}
+                teamShortName={player.teamShort}
+                playerName={player.webName}
+                size="fill"
+                className="absolute inset-0 size-full rounded-none bg-transparent"
+              />
 
               {player.isCaptain || player.isViceCaptain ? (
                 <span
@@ -102,18 +99,18 @@ function PlayerChip({
             </p>
           </div>
           <span className="tabular shrink-0 rounded-lg bg-primary/12 px-2 py-1 text-sm font-bold text-primary">
-            {player.points} pts
+            {t("player.points", { points: player.points })}
           </span>
         </div>
 
         <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
           {[
-            ["Price", `£${player.price.toFixed(1)}m`],
-            ["Form", player.form],
-            ["Pts / game", player.pointsPerGame],
-            ["Season pts", String(player.totalPoints)],
-            ["Owned by", `${player.selectedBy}%`],
-            ["Next", player.nextFixture ?? "TBC"],
+            [t("player.price"), `£${player.price.toFixed(1)}m`],
+            [t("player.form"), player.form],
+            [t("player.pointsPerGame"), player.pointsPerGame],
+            [t("player.seasonPoints"), String(player.totalPoints)],
+            [t("player.ownedBy"), `${player.selectedBy}%`],
+            [t("player.next"), player.nextFixture ?? t("player.tbc")],
           ].map(([label, value]) => (
             <div key={label} className="rounded-lg bg-muted px-2 py-1.5">
               <dt className="text-[10px] tracking-wide text-muted-foreground uppercase">{label}</dt>
@@ -125,13 +122,13 @@ function PlayerChip({
         {player.multiplier > 1 ? (
           <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-primary">
             <TrendingUp className="size-3.5" aria-hidden="true" />
-            Points multiplied ×{player.multiplier}
+            {t("player.multiplier", { count: player.multiplier })}
           </p>
         ) : null}
 
         {player.status !== "a" ? (
           <p className="mt-3 rounded-lg bg-destructive/10 px-2.5 py-2 text-xs leading-relaxed font-medium text-destructive">
-            {STATUS_LABEL[player.status] ?? "Flagged"}
+            {t(STATUS_KEYS[player.status] as any) || t("status.unavailable")}
             {player.news ? ` — ${player.news}` : ""}
           </p>
         ) : null}
@@ -170,6 +167,7 @@ export function PitchView({
   formation: string
   onPlayerSelect?: (player: SquadPlayer) => void
 }) {
+  const { t } = useLanguage()
   const rows: SquadPlayer["position"][] = ["GKP", "DEF", "MID", "FWD"]
 
   return (
@@ -198,7 +196,7 @@ export function PitchView({
         <div className="rounded-2xl border border-border bg-muted/60 p-3 sm:p-4">
           <p className="mb-3 flex items-center gap-1.5 text-[11px] font-bold tracking-[0.12em] text-muted-foreground uppercase">
             <Armchair className="size-3.5" aria-hidden="true" />
-            Bench
+            {t("player.bench")}
           </p>
           <div className="grid grid-cols-4 gap-2 sm:gap-3">
             {bench.map((p) => (

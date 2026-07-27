@@ -1,11 +1,10 @@
 import { Suspense } from "react"
-import Link from "next/link"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { DashboardNav } from "@/components/dashboard/dashboard-nav"
 import { DashboardShell } from "@/components/dashboard/dashboard-shell"
 import { DashboardSkeleton } from "@/components/dashboard/dashboard-skeleton"
-import { Button } from "@/components/ui/button"
+import { TeamInvalidId, TeamFooter } from "@/components/dashboard/team-page-parts"
 import { getTeamSummary } from "@/lib/fpl"
 
 export const revalidate = 60
@@ -30,15 +29,7 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
   const entryId = Number(id)
 
   if (!Number.isInteger(entryId) || entryId <= 0) {
-    return (
-      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
-        <h1 className="text-2xl font-bold tracking-tight">That Team ID isn&apos;t valid</h1>
-        <p className="max-w-sm text-sm text-muted-foreground">
-          Team IDs are numbers only - grab yours from the FPL points page URL.
-        </p>
-        <Button render={<Link href="/">Try another ID</Link>} />
-      </div>
-    )
+    return <TeamInvalidId />
   }
 
   return (
@@ -49,11 +40,7 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
           <TeamDashboard entryId={entryId} />
         </Suspense>
       </main>
-      <footer className="border-t border-border/70 py-5">
-        <p className="mx-auto w-full max-w-6xl px-4 text-center text-xs text-muted-foreground sm:px-6 sm:text-left">
-          Data from the official Fantasy Premier League API. FPL ID is an independent project.
-        </p>
-      </footer>
+      <TeamFooter />
     </div>
   )
 }

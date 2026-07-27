@@ -34,6 +34,9 @@ export function TeamHeader({ team }: { team: TeamSummary }) {
   const delta = team.rankDelta
   const { t } = useLanguage()
 
+  const gwNumber = team.gameweekLabel.replace(/[^\d]/g, "")
+  const resolvedGwLabel = gwNumber ? t("gameweek.label", { number: gwNumber }) : team.gameweekLabel
+
   return (
     <section className="animate-rise flex flex-col gap-5 rounded-2xl border border-border bg-card p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -92,7 +95,7 @@ export function TeamHeader({ team }: { team: TeamSummary }) {
           </span>
         </div>
 
-        <StatBlock label={`${team.gameweekLabel} pts`} accent>
+        <StatBlock label={t("header.gameweekPoints", { gameweek: resolvedGwLabel })} accent>
           <CountUp value={team.gameweekPoints} />
         </StatBlock>
 
@@ -117,7 +120,7 @@ export function TeamHeader({ team }: { team: TeamSummary }) {
         </span>
         {team.pointsHit > 0 ? (
           <span className="tabular inline-flex items-center gap-1.5 font-semibold text-destructive">
-            −{team.pointsHit} pts hit
+            {t("header.pointsHit", { points: team.pointsHit })}
           </span>
         ) : null}
       </div>
