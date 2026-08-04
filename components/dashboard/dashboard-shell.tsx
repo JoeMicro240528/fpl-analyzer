@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import {
-  ArrowLeftRight,
   BarChart3,
   CalendarClock,
   Home,
@@ -19,20 +18,19 @@ import { TeamHeader } from "@/components/dashboard/team-header"
 import { PlayerAssistantPage } from "@/components/player-assistant/player-assistant-page"
 import { FixturesPage } from "@/components/fixtures/fixtures-page"
 import { ComparePage } from "@/components/compare/compare-page"
-import { TransfersPage } from "@/components/transfers/transfers-page"
+
 import { MiniLeaguePage } from "@/components/leagues/mini-league-page"
 import type { TeamSummary } from "@/lib/fpl-types"
 import { cn } from "@/lib/utils"
 import { useLanguage } from "@/components/language-provider"
 
-type DashboardView = "home" | "assistant" | "compare" | "fixtures" | "transfers" | "mini-league"
+type DashboardView = "home" | "assistant" | "compare" | "fixtures" | "mini-league"
 
 const NAV_ITEMS: { id: DashboardView; label: string; icon: LucideIcon }[] = [
   { id: "home", label: "Home", icon: Home },
   { id: "assistant", label: "Player Assistant", icon: Sparkles },
   { id: "compare", label: "Compare", icon: BarChart3 },
   { id: "fixtures", label: "Fixtures", icon: CalendarClock },
-  { id: "transfers", label: "Transfers", icon: ArrowLeftRight },
   { id: "mini-league", label: "Mini-League", icon: Trophy },
 ]
 
@@ -41,7 +39,6 @@ const navKeys: Record<DashboardView, string> = {
   assistant: "nav.playerAssistant",
   compare: "nav.compare",
   fixtures: "nav.fixtures",
-  transfers: "nav.transfers",
   "mini-league": "nav.miniLeague",
 }
 
@@ -85,7 +82,7 @@ function DashboardTabs({
         className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 px-2 py-2 backdrop-blur lg:hidden"
         aria-label="Dashboard sections"
       >
-        <div className="mx-auto grid max-w-2xl grid-cols-6 gap-1">
+        <div className="mx-auto grid max-w-2xl grid-cols-5 gap-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon
             const selected = active === item.id
@@ -208,7 +205,7 @@ function MainContent({
   if (view === "assistant") return <PlayerAssistantPage embedded />
   if (view === "compare") return <ComparePage />
   if (view === "fixtures") return <FixturesPage gameweek={team.gameweek} onNavigateToAssistant={() => onNavigate("assistant")} />
-  if (view === "transfers") return <TransfersPage team={team} />
+
   if (view === "mini-league") return <MiniLeaguePage team={team} />
   return <PlaceholderView label={NAV_ITEMS.find((item) => item.id === view)?.label ?? "Dashboard"} viewId={view} />
 }

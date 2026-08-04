@@ -1,0 +1,37 @@
+<svg width="192" height="192" viewBox="0 0 192 192" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="192" height="192" rx="40" fill="#0f1623"/>
+  <!-- Soccer ball base -->
+  <circle cx="96" cy="96" r="52" fill="#37003c"/>
+  <!-- Neon green glow filter -->
+  <defs>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="outerGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <!-- Outer glow ring -->
+  <circle cx="96" cy="96" r="54" fill="none" stroke="#00ff87" stroke-width="1.5" opacity="0.3" filter="url(#outerGlow)"/>
+  <!-- Pentagon patches on soccer ball -->
+  <!-- Center pentagon -->
+  <polygon points="96,72 110,82 105,98 87,98 82,82" fill="#0f1623" opacity="0.85"/>
+  <!-- Top pentagon -->
+  <polygon points="96,52 104,62 96,68 88,62" fill="#00ff87" opacity="0.9" filter="url(#glow)"/>
+  <!-- Bottom-left -->
+  <polygon points="76,88 82,100 72,108 64,98 68,86" fill="#00ff87" opacity="0.7"/>
+  <!-- Bottom-right -->
+  <polygon points="116,88 128,86 132,98 122,108 116,100" fill="#00ff87" opacity="0.7"/>
+  <!-- Bottom center -->
+  <polygon points="88,110 96,118 104,110 105,100 87,100" fill="#00ff87" opacity="0.6"/>
+  <!-- Seam lines -->
+  <line x1="96" y1="52" x2="96" y2="68" stroke="#00ff87" stroke-width="1.5" opacity="0.8"/>
+  <line x1="96" y1="68" x2="82" y2="82" stroke="#1a0d1e" stroke-width="1" opacity="0.6"/>
+  <line x1="96" y1="68" x2="110" y2="82" stroke="#1a0d1e" stroke-width="1" opacity="0.6"/>
+  <line x1="82" y1="82" x2="87" y2="98" stroke="#1a0d1e" stroke-width="1" opacity="0.6"/>
+  <line x1="110" y1="82" x2="105" y2="98" stroke="#1a0d1e" stroke-width="1" opacity="0.6"/>
+  <line x1="87" y1="98" x2="96" y2="118" stroke="#1a0d1e" stroke-width="1" opacity="0.6"/>
+  <line x1="105" y1="98" x2="96" y2="118" stroke="#1a0d1e" stroke-width="1" opacity="0.6"/>
+</svg>

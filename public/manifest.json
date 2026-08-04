@@ -1,0 +1,57 @@
+{
+  "name": "FPL Pulse — Fantasy Premier League",
+  "short_name": "FPL Pulse",
+  "description": "Your all-in-one Fantasy Premier League companion — live scores, player analysis, mini-leagues, and more.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f1623",
+  "theme_color": "#37003c",
+  "lang": "en",
+  "scope": "/",
+  "categories": [
+    "sports",
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/apple-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "FPL Pulse",
+      "short_name": "FPL Pulse",
+      "description": "Your all-in-one Fantasy Premier League companion — live scores, player analysis, mini-leagues, and more",
+      "url": "/",
+      "icons": [
+        {
+          "src": "/icon-512.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
