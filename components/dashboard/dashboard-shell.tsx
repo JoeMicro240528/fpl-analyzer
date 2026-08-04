@@ -19,6 +19,8 @@ import { TeamHeader } from "@/components/dashboard/team-header"
 import { PlayerAssistantPage } from "@/components/player-assistant/player-assistant-page"
 import { FixturesPage } from "@/components/fixtures/fixtures-page"
 import { ComparePage } from "@/components/compare/compare-page"
+import { TransfersPage } from "@/components/transfers/transfers-page"
+import { MiniLeaguePage } from "@/components/leagues/mini-league-page"
 import type { TeamSummary } from "@/lib/fpl-types"
 import { cn } from "@/lib/utils"
 import { useLanguage } from "@/components/language-provider"
@@ -206,7 +208,8 @@ function MainContent({
   if (view === "assistant") return <PlayerAssistantPage embedded />
   if (view === "compare") return <ComparePage />
   if (view === "fixtures") return <FixturesPage gameweek={team.gameweek} onNavigateToAssistant={() => onNavigate("assistant")} />
-  if (view === "mini-league") return <LeaguesPanel team={team} />
+  if (view === "transfers") return <TransfersPage team={team} />
+  if (view === "mini-league") return <MiniLeaguePage team={team} />
   return <PlaceholderView label={NAV_ITEMS.find((item) => item.id === view)?.label ?? "Dashboard"} viewId={view} />
 }
 

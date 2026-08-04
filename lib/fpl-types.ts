@@ -285,3 +285,71 @@ export type FdrAnalysisData = {
   upcomingBlanks: { teamName: string; teamShort: string; event: number }[]
   upcomingDoubles: { teamName: string; teamShort: string; event: number }[]
 }
+export type TransferHistoryItem = {
+  event: number
+  time: string
+  elementInId: number
+  elementInName: string
+  elementInPhoto: string
+  elementInCost: number
+  elementOutId: number
+  elementOutName: string
+  elementOutPhoto: string
+  elementOutCost: number
+}
+
+export type TransferHistoryData = {
+  history: TransferHistoryItem[]
+  totalTransfers: number
+  totalPointsCost: number
+}
+
+export type SimulatedSwap = {
+  playerOut: SquadPlayer
+  playerIn: PlayerRecommendation
+  expectedPtsDelta: number
+}
+export type LeagueStandingMember = {
+  entry: number
+  entryName: string
+  playerName: string
+  rank: number
+  lastRank: number
+  rankDelta: number | null
+  eventTotal: number
+  total: number
+  isCurrentUser: boolean
+}
+
+export type LeagueStandingsData = {
+  leagueId: number
+  leagueName: string
+  adminEntry: number | null
+  members: LeagueStandingMember[]
+  hasNext: boolean
+  page: number
+  userMember: LeagueStandingMember | null
+}
+
+export type RivalComparisonData = {
+  rivalEntry: number
+  rivalEntryName: string
+  rivalPlayerName: string
+  rivalGameweekPoints: number
+  rivalTotalPoints: number
+  rivalTeamValue: number
+  rivalCaptain: SquadPlayer | null
+  rivalStarters: SquadPlayer[]
+  rivalBench: SquadPlayer[]
+  sharedPlayerIds: number[]
+  uniqueUserPlayerIds: number[]
+  uniqueRivalPlayerIds: number[]
+}
+
+export type LeagueInsight = {
+  id: string
+  kind: "ownership" | "differential" | "form" | "captain"
+  title: string
+  detail: string
+  icon: "users" | "sparkles" | "trophy" | "target"
+}
