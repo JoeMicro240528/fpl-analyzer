@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono, Noto_Sans_Arabic } from 'next/font/google'
 import { LanguageProvider } from '@/components/language-provider'
 import { ThemeProvider } from '@/components/theme-provider'
+import { PwaProvider } from '@/components/pwa/pwa-provider'
 import './globals.css'
 
 const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
@@ -10,23 +11,26 @@ const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono'
 const notoArabic = Noto_Sans_Arabic({ subsets: ['arabic'], variable: '--font-arabic' })
 
 export const metadata: Metadata = {
-  title: 'FPL ID — Fantasy Premier League team analyzer',
+  title: 'FPL Pulse — Fantasy Premier League Companion',
   description:
-    'Connect your Fantasy Premier League Team ID to see live points, overall rank, pitch formation, chips and squad alerts in one dashboard.',
+    'Connect your Fantasy Premier League Team ID to see live points, overall rank, pitch formation, fixture difficulty matrix, player recommendations, and mini-league rivalries.',
   generator: 'v0.app',
+  manifest: '/manifest.json',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'FPL Pulse',
+  },
   icons: {
     icon: [
       {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
+        url: '/icon-192.svg',
         type: 'image/svg+xml',
+      },
+      {
+        url: '/icon-512.png',
+        sizes: '512x512',
+        type: 'image/png',
       },
     ],
     apple: '/apple-icon.png',
@@ -37,8 +41,8 @@ export const viewport: Viewport = {
   colorScheme: 'light dark',
   userScalable: true,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f6f9f7' },
-    { media: '(prefers-color-scheme: dark)', color: '#151b24' },
+    { media: '(prefers-color-scheme: light)', color: '#37003c' },
+    { media: '(prefers-color-scheme: dark)', color: '#0f1623' },
   ],
 }
 
@@ -56,7 +60,9 @@ export default function RootLayout({
     >
       <body className="font-sans antialiased">
         <LanguageProvider>
-          <ThemeProvider>{children}</ThemeProvider>
+          <ThemeProvider>
+            <PwaProvider>{children}</PwaProvider>
+          </ThemeProvider>
         </LanguageProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

@@ -334,5 +334,12 @@
   "miniLeague.onboardingTitle": "Track Your Mini-Leagues",
   "miniLeague.onboardingBody": "Join or connect a classic Mini-League ID to compare starting XIs, see live rank progression, and discover key differential picks.",
   "miniLeague.whereFindId": "Where do I find a League ID?",
-  "miniLeague.whereFindIdBody": "Log into Fantasy Premier League, go to Leagues & Cups, click your classic league name, and copy the number from the URL bar (e.g. /leagues/123456/standings)."
+  "miniLeague.whereFindIdBody": "Log into Fantasy Premier League, go to Leagues & Cups, click your classic league name, and copy the number from the URL bar (e.g. /leagues/123456/standings).",
+  "pwa.installApp": "Install App",
+  "pwa.installTitle": "Install FPL Pulse",
+  "pwa.installDesc": "Add to your home screen for quick access and full-screen experience.",
+  "pwa.iosGuideTitle": "Install on iPhone / iPad",
+  "pwa.iosGuideBody": "Tap the Share button 📤 in Safari, then select 'Add to Home Screen' ➕",
+  "pwa.dismiss": "Not now",
+  "pwa.offlineBanner": "You are currently offline. Displaying cached data."
 }
